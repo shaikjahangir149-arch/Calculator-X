@@ -574,10 +574,14 @@
         { id: 'goal', label: 'Goal' }
       ];
 
+      function getSystemDark() {
+        return Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      }
+
       const state = {
         activeTab: 'calc',
         themeMode: localStorage.getItem(STORAGE_THEME) || 'auto',
-        systemDark: window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches,
+        systemDark: getSystemDark(),
         expr: '',
         justEvaluated: false,
         showHistory: false,
@@ -597,17 +601,21 @@
       };
 
       function applyTheme() {
+        state.systemDark = getSystemDark();
         const dark = state.themeMode === 'dark' || (state.themeMode === 'auto' && state.systemDark);
         document.documentElement.classList.toggle('dark', dark);
       }
 
       if (window.matchMedia) {
         const mq = window.matchMedia('(prefers-color-scheme: dark)');
-        const onChange = (e) => {
-          state.systemDark = e.matches;
-          if (state.themeMode === 'auto') applyTheme();
+        const onChange = () => {
+          if (state.themeMode === 'auto') {
+            applyTheme();
+            render();
+          }
         };
         if (mq.addEventListener) mq.addEventListener('change', onChange);
+        else if (mq.addListener) mq.addListener(onChange);
       }
       applyTheme();
 
